@@ -141,11 +141,16 @@ class Pipe:
         return "".join(content_parts) if content_parts else "No response"
 
     def _stream_response(self, client, agent_id: str, messages: list) -> Generator:
-        """Stream response from Letta agent with tool call support."""
+        """Stream response from Letta agent with tool call and reasoning support."""
         import html
+        import time
 
         # Track tool calls: {tool_call_id: {"name": str, "arguments": str}}
         tool_calls = {}
+
+        # Track reasoning: accumulate content and emit when complete
+        reasoning_content = ""
+        reasoning_start = None
 
         with client.agents.messages.stream(
             agent_id=agent_id,
@@ -155,7 +160,23 @@ class Pipe:
             for chunk in stream:
                 msg_type = getattr(chunk, 'message_type', None)
 
-                if msg_type == 'tool_call_message':
+                # Emit accumulated reasoning when transitioning to non-reasoning message
+                if reasoning_content and msg_type != 'reasoning_message':
+                    duration = int(time.time() - reasoning_start) if reasoning_start else 0
+                    yield f'<details type="reasoning" done="true" duration="{duration}">\n'
+                    yield f'{html.escape(reasoning_content)}\n'
+                    yield '</details>\n\n'
+                    reasoning_content = ""
+                    reasoning_start = None
+
+                if msg_type == 'reasoning_message':
+                    reasoning = getattr(chunk, 'reasoning', '')
+                    if reasoning:
+                        if reasoning_start is None:
+                            reasoning_start = time.time()
+                        reasoning_content += reasoning
+
+                elif msg_type == 'tool_call_message':
                     # Handle tool call chunks - accumulate but don't emit yet
                     tool_call = getattr(chunk, 'tool_call', None)
                     if tool_call:
@@ -200,3 +221,10 @@ class Pipe:
                     # Stream assistant content
                     if hasattr(chunk, 'content') and chunk.content:
                         yield chunk.content
+
+        # Handle case where reasoning was the last message
+        if reasoning_content:
+            duration = int(time.time() - reasoning_start) if reasoning_start else 0
+            yield f'<details type="reasoning" done="true" duration="{duration}">\n'
+            yield f'{html.escape(reasoning_content)}\n'
+            yield '</details>\n\n'
