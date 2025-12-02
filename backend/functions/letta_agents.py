@@ -160,12 +160,10 @@ class Pipe:
             for chunk in stream:
                 msg_type = getattr(chunk, 'message_type', None)
 
-                # Emit accumulated reasoning when transitioning to non-reasoning message
+                # Emit final reasoning block when transitioning away
                 if reasoning_content and msg_type != 'reasoning_message':
                     duration = int(time.time() - reasoning_start) if reasoning_start else 0
-                    yield f'<details type="reasoning" done="true" duration="{duration}">\n'
-                    yield f'{html.escape(reasoning_content)}\n'
-                    yield '</details>\n\n'
+                    yield f'<details type="reasoning" done="true" duration="{duration}">\n{html.escape(reasoning_content)}\n</details>\n\n'
                     reasoning_content = ""
                     reasoning_start = None
 
@@ -174,6 +172,8 @@ class Pipe:
                     if reasoning:
                         if reasoning_start is None:
                             reasoning_start = time.time()
+                            # Emit indicator so user knows something is happening
+                            yield '<details type="reasoning">\n</details>\n\n'
                         reasoning_content += reasoning
 
                 elif msg_type == 'tool_call_message':
@@ -225,6 +225,4 @@ class Pipe:
         # Handle case where reasoning was the last message
         if reasoning_content:
             duration = int(time.time() - reasoning_start) if reasoning_start else 0
-            yield f'<details type="reasoning" done="true" duration="{duration}">\n'
-            yield f'{html.escape(reasoning_content)}\n'
-            yield '</details>\n\n'
+            yield f'<details type="reasoning" done="true" duration="{duration}">\n{html.escape(reasoning_content)}\n</details>\n\n'
