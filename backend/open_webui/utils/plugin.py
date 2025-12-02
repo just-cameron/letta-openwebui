@@ -219,6 +219,14 @@ def get_function_module_from_cache(request, function_id, load_from_db=True):
             raise Exception(f"Function not found: {function_id}")
         content = function.content
 
+        # DEV MODE: Check for file override in project root
+        # If a file exists at ./functions/{function_id}.py, load from there instead
+        override_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "functions", f"{function_id}.py")
+        if os.path.exists(override_path):
+            log.info(f"Loading function {function_id} from file override: {override_path}")
+            with open(override_path, "r", encoding="utf-8") as f:
+                content = f.read()
+
         new_content = replace_imports(content)
         if new_content != content:
             content = new_content

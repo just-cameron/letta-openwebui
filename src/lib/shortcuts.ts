@@ -128,7 +128,7 @@ export const shortcuts: ShortcutRegistry = {
 	},
 	[Shortcut.REGENERATE_RESPONSE]: {
 		name: 'Regenerate Response',
-		keys: ['mod', 'R'],
+		keys: ['mod', 'shift', 'R'],
 		category: 'Message'
 	},
 	[Shortcut.STOP_GENERATING]: {
