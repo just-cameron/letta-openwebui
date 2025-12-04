@@ -10,6 +10,7 @@ import time
 import random
 import re
 from uuid import uuid4
+from pathlib import Path
 
 
 from contextlib import asynccontextmanager
@@ -104,7 +105,7 @@ from open_webui.routers.retrieval import (
 
 from open_webui.internal.db import Session, engine
 
-from open_webui.models.functions import Functions
+from open_webui.models.functions import Functions, FunctionForm, FunctionMeta
 from open_webui.models.models import Models
 from open_webui.models.users import UserModel, Users
 from open_webui.models.chats import Chats
@@ -561,10 +562,60 @@ https://github.com/open-webui/open-webui
 )
 
 
+def ensure_default_letta_function():
+    """Ensure the Letta Agents function is installed by default."""
+    LETTA_FUNCTION_ID = "letta_agents"
+
+    # Check if function already exists
+    existing = Functions.get_function_by_id(LETTA_FUNCTION_ID)
+    if existing:
+        log.info(f"Letta function '{LETTA_FUNCTION_ID}' already exists")
+        return
+
+    # Read the function content from the file
+    function_path = Path(__file__).parent.parent / "functions" / "letta_agents.py"
+    if not function_path.exists():
+        log.warning(f"Letta function file not found at {function_path}")
+        return
+
+    try:
+        content = function_path.read_text()
+
+        # Get or create system user for default functions
+        # Use empty string as user_id for system-level functions
+        form_data = FunctionForm(
+            id=LETTA_FUNCTION_ID,
+            name="Letta Agents",
+            content=content,
+            meta=FunctionMeta(
+                description="Integrate Letta agents as models in Open WebUI"
+            ),
+        )
+
+        result = Functions.insert_new_function(
+            user_id="",  # System-level function
+            type="pipe",
+            form_data=form_data,
+        )
+
+        if result:
+            # Activate the function by default
+            Functions.update_function_by_id(LETTA_FUNCTION_ID, {"is_active": True})
+            log.info(f"Installed default Letta function: {LETTA_FUNCTION_ID}")
+        else:
+            log.error(f"Failed to install Letta function")
+
+    except Exception as e:
+        log.error(f"Error installing default Letta function: {e}")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.instance_id = INSTANCE_ID
     start_logger()
+
+    # Install default Letta function if not present
+    ensure_default_letta_function()
 
     if RESET_CONFIG_ON_START:
         reset_config()

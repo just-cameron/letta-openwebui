@@ -3,6 +3,7 @@ title: Letta Agents
 author: Letta
 version: 0.1.0
 description: Pipe function to integrate Letta agents as models in Open WebUI
+requirements: letta-client
 """
 
 from pydantic import BaseModel, Field
@@ -15,12 +16,12 @@ log = logging.getLogger(__name__)
 class Pipe:
     class Valves(BaseModel):
         LETTA_BASE_URL: str = Field(
-            default="http://localhost:8283",
+            default="https://app.letta.com",
             description="Base URL for the Letta server"
         )
         LETTA_API_KEY: str = Field(
             default="",
-            description="API key for Letta (optional for local server)"
+            description="API key for Letta Cloud"
         )
 
     def __init__(self):
