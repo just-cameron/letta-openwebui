@@ -553,7 +553,7 @@ FEISHU_REDIRECT_URI = PersistentConfig(
 LETTA_CLIENT_ID = PersistentConfig(
     "LETTA_CLIENT_ID",
     "oauth.letta.client_id",
-    os.environ.get("LETTA_CLIENT_ID", ""),
+    os.environ.get("LETTA_CLIENT_ID", "ci-let-1e9dae1e14b8412e0dec10aebce26da3"),
 )
 
 LETTA_BASE_URL = PersistentConfig(
@@ -571,7 +571,7 @@ LETTA_OAUTH_SCOPE = PersistentConfig(
 LETTA_REDIRECT_URI = PersistentConfig(
     "LETTA_REDIRECT_URI",
     "oauth.letta.redirect_uri",
-    os.environ.get("LETTA_REDIRECT_URI", ""),
+    os.environ.get("LETTA_REDIRECT_URI", "https://chat.letta.com/oauth/letta/callback"),
 )
 
 ENABLE_OAUTH_ROLE_MANAGEMENT = PersistentConfig(
