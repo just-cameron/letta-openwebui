@@ -39,7 +39,8 @@ class Pipe:
 
         return Letta(
             base_url=self.valves.LETTA_BASE_URL,
-            api_key=self.valves.LETTA_API_KEY
+            api_key=self.valves.LETTA_API_KEY,
+            default_headers={"X-Letta-Source": "chat-letta-com"},
         )
 
     def pipes(self) -> list[dict]:
