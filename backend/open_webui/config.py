@@ -550,6 +550,30 @@ FEISHU_REDIRECT_URI = PersistentConfig(
     os.environ.get("FEISHU_REDIRECT_URI", ""),
 )
 
+LETTA_CLIENT_ID = PersistentConfig(
+    "LETTA_CLIENT_ID",
+    "oauth.letta.client_id",
+    os.environ.get("LETTA_CLIENT_ID", ""),
+)
+
+LETTA_BASE_URL = PersistentConfig(
+    "LETTA_BASE_URL",
+    "oauth.letta.base_url",
+    os.environ.get("LETTA_BASE_URL", "https://app.letta.com"),
+)
+
+LETTA_OAUTH_SCOPE = PersistentConfig(
+    "LETTA_OAUTH_SCOPE",
+    "oauth.letta.scope",
+    os.environ.get("LETTA_OAUTH_SCOPE", "openid email profile"),
+)
+
+LETTA_REDIRECT_URI = PersistentConfig(
+    "LETTA_REDIRECT_URI",
+    "oauth.letta.redirect_uri",
+    os.environ.get("LETTA_REDIRECT_URI", ""),
+)
+
 ENABLE_OAUTH_ROLE_MANAGEMENT = PersistentConfig(
     "ENABLE_OAUTH_ROLE_MANAGEMENT",
     "oauth.enable_role_mapping",
@@ -788,6 +812,35 @@ def load_oauth_providers():
             "sub_claim": "user_id",
         }
 
+    if LETTA_CLIENT_ID.value:
+
+        def letta_oauth_register(oauth: OAuth):
+            client = oauth.register(
+                name="letta",
+                client_id=LETTA_CLIENT_ID.value,
+                access_token_url=f"{LETTA_BASE_URL.value}/api/oauth/token",
+                authorize_url=f"{LETTA_BASE_URL.value}/oauth/authorize",
+                api_base_url=f"{LETTA_BASE_URL.value}/v1",
+                userinfo_endpoint=f"{LETTA_BASE_URL.value}/v1/users/me",
+                client_kwargs={
+                    "scope": LETTA_OAUTH_SCOPE.value,
+                    "code_challenge_method": "S256",  # PKCE
+                    "token_endpoint_auth_method": "none",  # Public client
+                    **(
+                        {"timeout": int(OAUTH_TIMEOUT.value)}
+                        if OAUTH_TIMEOUT.value
+                        else {}
+                    ),
+                },
+                redirect_uri=LETTA_REDIRECT_URI.value,
+            )
+            return client
+
+        OAUTH_PROVIDERS["letta"] = {
+            "redirect_uri": LETTA_REDIRECT_URI.value,
+            "register": letta_oauth_register,
+        }
+
     configured_providers = []
     if GOOGLE_CLIENT_ID.value:
         configured_providers.append("Google")
@@ -797,6 +850,8 @@ def load_oauth_providers():
         configured_providers.append("GitHub")
     if FEISHU_CLIENT_ID.value:
         configured_providers.append("Feishu")
+    if LETTA_CLIENT_ID.value:
+        configured_providers.append("Letta")
 
     if configured_providers and not OPENID_PROVIDER_URL.value:
         provider_list = ", ".join(configured_providers)
@@ -969,7 +1024,7 @@ ENABLE_DIRECT_CONNECTIONS = PersistentConfig(
 ENABLE_OLLAMA_API = PersistentConfig(
     "ENABLE_OLLAMA_API",
     "ollama.enable",
-    os.environ.get("ENABLE_OLLAMA_API", "True").lower() == "true",
+    os.environ.get("ENABLE_OLLAMA_API", "False").lower() == "true",
 )
 
 OLLAMA_API_BASE_URL = os.environ.get(
