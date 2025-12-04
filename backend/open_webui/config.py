@@ -812,36 +812,35 @@ def load_oauth_providers():
             "sub_claim": "user_id",
         }
 
-    if LETTA_CLIENT_ID.value:
+    # Always register Letta OAuth provider (this is a Letta-focused deployment)
+    def letta_oauth_register(oauth: OAuth):
+        client = oauth.register(
+            name="letta",
+            client_id=LETTA_CLIENT_ID.value or "ci-let-1e9dae1e14b8412e0dec10aebce26da3",
+            access_token_url=f"{LETTA_BASE_URL.value}/api/oauth/token",
+            authorize_url=f"{LETTA_BASE_URL.value}/oauth/authorize",
+            api_base_url=f"{LETTA_BASE_URL.value}/v1",
+            userinfo_endpoint=f"{LETTA_BASE_URL.value}/v1/users/me",
+            client_kwargs={
+                "scope": LETTA_OAUTH_SCOPE.value,
+                "code_challenge_method": "S256",  # PKCE
+                "token_endpoint_auth_method": "none",  # Public client
+                **(
+                    {"timeout": int(OAUTH_TIMEOUT.value)}
+                    if OAUTH_TIMEOUT.value
+                    else {}
+                ),
+            },
+            redirect_uri=LETTA_REDIRECT_URI.value or "https://chatlettacom-production.up.railway.app/oauth/letta/callback",
+        )
+        return client
 
-        def letta_oauth_register(oauth: OAuth):
-            client = oauth.register(
-                name="letta",
-                client_id=LETTA_CLIENT_ID.value,
-                access_token_url=f"{LETTA_BASE_URL.value}/api/oauth/token",
-                authorize_url=f"{LETTA_BASE_URL.value}/oauth/authorize",
-                api_base_url=f"{LETTA_BASE_URL.value}/v1",
-                userinfo_endpoint=f"{LETTA_BASE_URL.value}/v1/users/me",
-                client_kwargs={
-                    "scope": LETTA_OAUTH_SCOPE.value,
-                    "code_challenge_method": "S256",  # PKCE
-                    "token_endpoint_auth_method": "none",  # Public client
-                    **(
-                        {"timeout": int(OAUTH_TIMEOUT.value)}
-                        if OAUTH_TIMEOUT.value
-                        else {}
-                    ),
-                },
-                redirect_uri=LETTA_REDIRECT_URI.value,
-            )
-            return client
+    OAUTH_PROVIDERS["letta"] = {
+        "redirect_uri": LETTA_REDIRECT_URI.value or "https://chatlettacom-production.up.railway.app/oauth/letta/callback",
+        "register": letta_oauth_register,
+    }
 
-        OAUTH_PROVIDERS["letta"] = {
-            "redirect_uri": LETTA_REDIRECT_URI.value,
-            "register": letta_oauth_register,
-        }
-
-    configured_providers = []
+    configured_providers = ["Letta"]  # Always include Letta
     if GOOGLE_CLIENT_ID.value:
         configured_providers.append("Google")
     if MICROSOFT_CLIENT_ID.value:
@@ -850,8 +849,6 @@ def load_oauth_providers():
         configured_providers.append("GitHub")
     if FEISHU_CLIENT_ID.value:
         configured_providers.append("Feishu")
-    if LETTA_CLIENT_ID.value:
-        configured_providers.append("Letta")
 
     if configured_providers and not OPENID_PROVIDER_URL.value:
         provider_list = ", ".join(configured_providers)
