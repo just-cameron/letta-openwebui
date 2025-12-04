@@ -929,6 +929,10 @@ class OAuthManager:
                 log.error(f"No OAuth client found for provider {provider}")
                 return None
 
+            # Special handling for Letta - no OpenID discovery endpoint
+            if provider == "letta":
+                return await self._letta_token_refresh(token_data, client)
+
             server_metadata_url = self.get_server_metadata_url(provider)
             token_endpoint = None
             async with aiohttp.ClientSession(trust_env=True) as session_http:
@@ -995,6 +999,63 @@ class OAuthManager:
 
         except Exception as e:
             log.error(f"Exception during token refresh for provider {provider}: {e}")
+            return None
+
+    async def _letta_token_refresh(self, token_data: dict, client) -> dict:
+        """
+        Refresh token for Letta OAuth (no OpenID discovery endpoint).
+
+        Args:
+            token_data: Current token data with refresh_token
+            client: The OAuth client
+
+        Returns:
+            dict: New token data, or None if refresh failed
+        """
+        from open_webui.config import LETTA_BASE_URL
+
+        token_url = f"{LETTA_BASE_URL.value}/api/oauth/token"
+
+        refresh_data = {
+            "grant_type": "refresh_token",
+            "refresh_token": token_data["refresh_token"],
+            "client_id": client.client_id,
+        }
+
+        try:
+            async with aiohttp.ClientSession(trust_env=True) as session_http:
+                async with session_http.post(
+                    token_url,
+                    data=refresh_data,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"},
+                    ssl=AIOHTTP_CLIENT_SESSION_SSL,
+                ) as r:
+                    if r.status == 200:
+                        new_token_data = await r.json()
+
+                        # Fix non-standard token_type if needed
+                        if new_token_data.get("token_type") == "access_token":
+                            new_token_data["token_type"] = "Bearer"
+
+                        # Preserve refresh_token if not returned
+                        if "refresh_token" not in new_token_data:
+                            new_token_data["refresh_token"] = token_data["refresh_token"]
+
+                        # Add timestamps
+                        new_token_data["issued_at"] = datetime.now().timestamp()
+                        if "expires_in" in new_token_data and "expires_at" not in new_token_data:
+                            new_token_data["expires_at"] = int(
+                                datetime.now().timestamp() + new_token_data["expires_in"]
+                            )
+
+                        log.debug("Letta token refresh successful")
+                        return new_token_data
+                    else:
+                        error_text = await r.text()
+                        log.error(f"Letta token refresh failed: {r.status} - {error_text}")
+                        return None
+        except Exception as e:
+            log.error(f"Exception during Letta token refresh: {e}")
             return None
 
     def get_user_role(self, user, user_data):

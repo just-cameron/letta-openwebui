@@ -568,10 +568,19 @@ LETTA_OAUTH_SCOPE = PersistentConfig(
     os.environ.get("LETTA_OAUTH_SCOPE", "openid email profile"),
 )
 
+def _get_default_letta_redirect_uri():
+    """Get default Letta OAuth redirect URI based on environment."""
+    if os.environ.get("LETTA_REDIRECT_URI"):
+        return os.environ.get("LETTA_REDIRECT_URI")
+    webui_url = os.environ.get("WEBUI_URL", "")
+    if webui_url:
+        return f"{webui_url.rstrip('/')}/oauth/letta/callback"
+    return "https://chatlettacom-production.up.railway.app/oauth/letta/callback"
+
 LETTA_REDIRECT_URI = PersistentConfig(
     "LETTA_REDIRECT_URI",
     "oauth.letta.redirect_uri",
-    os.environ.get("LETTA_REDIRECT_URI", "https://chatlettacom-production.up.railway.app/oauth/letta/callback"),
+    _get_default_letta_redirect_uri(),
 )
 
 ENABLE_OAUTH_ROLE_MANAGEMENT = PersistentConfig(
@@ -1083,7 +1092,7 @@ OLLAMA_API_CONFIGS = PersistentConfig(
 ENABLE_OPENAI_API = PersistentConfig(
     "ENABLE_OPENAI_API",
     "openai.enable",
-    os.environ.get("ENABLE_OPENAI_API", "True").lower() == "true",
+    os.environ.get("ENABLE_OPENAI_API", "False").lower() == "true",
 )
 
 
