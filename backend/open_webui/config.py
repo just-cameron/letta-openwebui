@@ -820,7 +820,7 @@ def load_oauth_providers():
             access_token_url=f"{LETTA_BASE_URL.value}/api/oauth/token",
             authorize_url=f"{LETTA_BASE_URL.value}/oauth/authorize",
             api_base_url=f"{LETTA_BASE_URL.value}/v1",
-            userinfo_endpoint=f"{LETTA_BASE_URL.value}/v1/users/me",
+            userinfo_endpoint=f"{LETTA_BASE_URL.value}/api/user/self",
             client_kwargs={
                 "scope": LETTA_OAUTH_SCOPE.value,
                 "code_challenge_method": "S256",  # PKCE
