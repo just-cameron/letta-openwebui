@@ -36,7 +36,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /
 
 COPY package.json package-lock.json ./
 RUN npm install --legacy-peer-deps && \
-    npm install @rollup/rollup-linux-x64-gnu --save-optional --legacy-peer-deps
+    npm install @rollup/rollup-linux-x64-gnu @tailwindcss/oxide-linux-x64-gnu --save-optional --legacy-peer-deps
 
 COPY . .
 ENV APP_BUILD_HASH=${BUILD_HASH}
