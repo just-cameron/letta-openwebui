@@ -1331,8 +1331,13 @@ class OAuthManager:
             except Exception as e:
                 # Letta returns non-standard token_type: "access_token" instead of "Bearer"
                 # Handle this by manually exchanging the token
-                if provider == "letta" and "unsupported_token_type" in str(e):
-                    log.info("Letta OAuth: handling non-standard token_type, manually exchanging token")
+                error_str = str(e).lower()
+                if provider == "letta" and (
+                    "unsupported_token_type" in error_str
+                    or "status_code" in error_str  # compliance_fix error
+                    or "400" in error_str
+                ):
+                    log.info(f"Letta OAuth: handling token exchange error ({e}), manually exchanging token")
                     try:
                         token = await self._letta_token_exchange(request, client)
                     except Exception as letta_e:

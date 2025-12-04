@@ -813,16 +813,9 @@ def load_oauth_providers():
         }
 
     # Always register Letta OAuth provider (this is a Letta-focused deployment)
+    # Note: Letta returns non-standard token_type: "access_token" instead of "Bearer"
+    # This is handled manually in oauth.py _letta_token_exchange()
     def letta_oauth_register(oauth: OAuth):
-        # Letta returns token_type: "access_token" instead of "Bearer", fix it
-        def letta_compliance_fix(session):
-            def _fix_token_response(response):
-                data = response.json()
-                if data.get("token_type") == "access_token":
-                    data["token_type"] = "Bearer"
-                return data
-            session.register_compliance_hook("access_token_response", _fix_token_response)
-
         client = oauth.register(
             name="letta",
             client_id=LETTA_CLIENT_ID.value or "ci-let-1e9dae1e14b8412e0dec10aebce26da3",
@@ -841,7 +834,6 @@ def load_oauth_providers():
                 ),
             },
             redirect_uri=LETTA_REDIRECT_URI.value or "https://chatlettacom-production.up.railway.app/oauth/letta/callback",
-            compliance_fix=letta_compliance_fix,
         )
         return client
 
