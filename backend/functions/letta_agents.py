@@ -25,6 +25,14 @@ class Pipe:
             default="",
             description="Your Letta API key (get one at app.letta.com)"
         )
+        LETTA_AGENT_ID: str = Field(
+            default="",
+            description="Specific agent ID to use (optional - if set, only this agent will be shown)"
+        )
+        LETTA_AGENT_NAME: str = Field(
+            default="Letta Agent",
+            description="Display name for the agent (used when LETTA_AGENT_ID is set)"
+        )
 
     def __init__(self):
         self.valves = self.Valves()
@@ -48,6 +56,13 @@ class Pipe:
             return [{
                 "id": "setup",
                 "name": "Letta (configure API key in Valves)"
+            }]
+
+        # If a specific agent ID is configured, just return that one
+        if self.valves.LETTA_AGENT_ID:
+            return [{
+                "id": self.valves.LETTA_AGENT_ID,
+                "name": self.valves.LETTA_AGENT_NAME or self.valves.LETTA_AGENT_ID
             }]
 
         try:
