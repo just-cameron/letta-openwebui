@@ -78,9 +78,21 @@ def get_function_module_by_id(request: Request, pipe_id: str):
     return function_module
 
 
-async def get_function_models(request):
+async def get_function_models(request, user: UserModel = None):
     pipes = Functions.get_functions_by_type("pipe", active_only=True)
     pipe_models = []
+
+    # Get OAuth token if user is available
+    oauth_token = None
+    if user:
+        try:
+            if request.cookies.get("oauth_session_id", None):
+                oauth_token = await request.app.state.oauth_manager.get_oauth_token(
+                    user.id,
+                    request.cookies.get("oauth_session_id", None),
+                )
+        except Exception as e:
+            log.error(f"Error getting OAuth token for pipes: {e}")
 
     for pipe in pipes:
         try:
@@ -94,13 +106,35 @@ async def get_function_models(request):
             if hasattr(function_module, "pipes"):
                 sub_pipes = []
 
+                # Build extra params for pipes() call
+                extra_params = {
+                    "__oauth_token__": oauth_token,
+                    "__user__": user.model_dump() if user else {},
+                    "__request__": request,
+                }
+
+                # Load user valves if the function has UserValves and user is available
+                if has_user_valves and user:
+                    user_valves = Functions.get_user_valves_by_id_and_user_id(pipe.id, user.id)
+                    try:
+                        extra_params["__user__"]["valves"] = function_module.UserValves(**user_valves) if user_valves else function_module.UserValves()
+                    except Exception as e:
+                        log.exception(f"Error loading user valves for pipes() in {pipe.id}: {e}")
+                        extra_params["__user__"]["valves"] = function_module.UserValves()
+
                 # Handle pipes being a list, sync function, or async function
                 try:
                     if callable(function_module.pipes):
+                        # Inspect signature and pass relevant params
+                        sig = inspect.signature(function_module.pipes)
+                        params = {
+                            k: v for k, v in extra_params.items() if k in sig.parameters
+                        }
+
                         if asyncio.iscoroutinefunction(function_module.pipes):
-                            sub_pipes = await function_module.pipes()
+                            sub_pipes = await function_module.pipes(**params)
                         else:
-                            sub_pipes = function_module.pipes()
+                            sub_pipes = function_module.pipes(**params)
                     else:
                         sub_pipes = function_module.pipes
                 except Exception as e:
@@ -120,17 +154,23 @@ async def get_function_models(request):
 
                     pipe_flag = {"type": pipe.type}
 
-                    pipe_models.append(
-                        {
-                            "id": sub_pipe_id,
-                            "name": sub_pipe_name,
-                            "object": "model",
-                            "created": pipe.created_at,
-                            "owned_by": "openai",
-                            "pipe": pipe_flag,
-                            "has_user_valves": has_user_valves,
-                        }
-                    )
+                    model_entry = {
+                        "id": sub_pipe_id,
+                        "name": sub_pipe_name,
+                        "object": "model",
+                        "created": pipe.created_at,
+                        "owned_by": "openai",
+                        "pipe": pipe_flag,
+                        "has_user_valves": has_user_valves,
+                    }
+
+                    # Pass through Letta-specific metadata if present
+                    if "letta_projects" in p:
+                        model_entry["letta_projects"] = p["letta_projects"]
+                    if "letta_current_project" in p:
+                        model_entry["letta_current_project"] = p["letta_current_project"]
+
+                    pipe_models.append(model_entry)
             else:
                 pipe_flag = {"type": "pipe"}
 

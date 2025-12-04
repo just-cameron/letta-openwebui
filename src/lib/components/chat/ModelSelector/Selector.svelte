@@ -13,6 +13,7 @@
 	import { goto } from '$app/navigation';
 
 	import { deleteModel, getOllamaVersion, pullModel, unloadModel } from '$lib/apis/ollama';
+	import { updateUserValvesById } from '$lib/apis/functions';
 
 	import {
 		user,
@@ -70,6 +71,38 @@
 
 	let selectedTag = '';
 	let selectedConnectionType = '';
+
+	// Extract Letta projects from model metadata (if available)
+	$: lettaProjects = (() => {
+		const firstLettaModel = items.find((item) => item.model?.letta_projects);
+		return firstLettaModel?.model?.letta_projects ?? [];
+	})();
+
+	$: lettaCurrentProject = (() => {
+		const firstLettaModel = items.find((item) => item.model?.letta_current_project);
+		return firstLettaModel?.model?.letta_current_project ?? null;
+	})();
+
+	// Handler for changing the selected Letta project
+	const selectLettaProject = async (projectId: string) => {
+		try {
+			// Update the user's valves with the new project selection
+			await updateUserValvesById(localStorage.token, 'letta_agents', {
+				SELECTED_PROJECT: projectId
+			});
+
+			// Refresh the models list to get agents from the new project
+			models.set(
+				await getModels(
+					localStorage.token,
+					$config?.features?.enable_direct_connections && ($settings?.directConnections ?? null)
+				)
+			);
+		} catch (error) {
+			console.error('Error updating project selection:', error);
+			toast.error('Failed to update project selection');
+		}
+	};
 
 	let ollamaVersion = null;
 	let selectedModelIdx = 0;
@@ -448,6 +481,37 @@
 			{/if}
 
 			<div class="px-2">
+				{#if lettaProjects.length > 1}
+					<div
+						class="flex w-full bg-white dark:bg-gray-850 overflow-x-auto scrollbar-none font-[450] mb-0.5"
+						on:wheel={(e) => {
+							if (e.deltaY !== 0) {
+								e.preventDefault();
+								e.currentTarget.scrollLeft += e.deltaY;
+							}
+						}}
+					>
+						<div class="flex gap-1 w-fit text-center text-sm rounded-full bg-transparent px-1.5 whitespace-nowrap">
+							<span class="text-gray-400 dark:text-gray-500 px-1.5 py-0.5">{$i18n.t('Project')}:</span>
+							{#each lettaProjects as project}
+								<Tooltip content={project.name}>
+									<button
+										class="min-w-fit outline-none px-1.5 py-0.5 {lettaCurrentProject?.id === project.id
+											? ''
+											: 'text-gray-300 dark:text-gray-600 hover:text-gray-700 dark:hover:text-white'} transition"
+										aria-pressed={lettaCurrentProject?.id === project.id}
+										on:click={() => {
+											selectLettaProject(project.id);
+										}}
+									>
+										{project.name.length > 20 ? `${project.name.slice(0, 20)}...` : project.name}
+									</button>
+								</Tooltip>
+							{/each}
+						</div>
+					</div>
+				{/if}
+
 				{#if tags && items.filter((item) => !(item.model?.info?.meta?.hidden ?? false)).length > 0}
 					<div
 						class=" flex w-full bg-white dark:bg-gray-850 overflow-x-auto scrollbar-none font-[450] mb-0.5"

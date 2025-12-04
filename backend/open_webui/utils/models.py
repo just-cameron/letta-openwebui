@@ -69,7 +69,7 @@ async def get_all_base_models(request: Request, user: UserModel = None):
         if request.app.state.config.ENABLE_OLLAMA_API
         else asyncio.sleep(0, result=[])
     )
-    function_task = get_function_models(request)
+    function_task = get_function_models(request, user)
 
     openai_models, ollama_models, function_models = await asyncio.gather(
         openai_task, ollama_task, function_task
