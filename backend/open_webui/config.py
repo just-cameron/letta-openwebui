@@ -575,7 +575,7 @@ def _get_default_letta_redirect_uri():
     webui_url = os.environ.get("WEBUI_URL", "")
     if webui_url:
         return f"{webui_url.rstrip('/')}/oauth/letta/callback"
-    return "https://chatlettacom-production.up.railway.app/oauth/letta/callback"
+    return "https://lettachat.up.railway.app/oauth/letta/callback"
 
 LETTA_REDIRECT_URI = PersistentConfig(
     "LETTA_REDIRECT_URI",
@@ -831,7 +831,8 @@ def load_oauth_providers():
             access_token_url=f"{LETTA_BASE_URL.value}/api/oauth/token",
             authorize_url=f"{LETTA_BASE_URL.value}/oauth/authorize",
             api_base_url=f"{LETTA_BASE_URL.value}/v1",
-            userinfo_endpoint=f"{LETTA_BASE_URL.value}/api/user/self",
+            # Note: No userinfo_endpoint - Letta doesn't have one yet.
+            # User info is extracted from id_token or generated synthetically in oauth.py _letta_userinfo()
             client_kwargs={
                 "scope": LETTA_OAUTH_SCOPE.value,
                 "code_challenge_method": "S256",  # PKCE
@@ -842,14 +843,14 @@ def load_oauth_providers():
                     else {}
                 ),
             },
-            redirect_uri=LETTA_REDIRECT_URI.value or "https://chatlettacom-production.up.railway.app/oauth/letta/callback",
+            redirect_uri=LETTA_REDIRECT_URI.value or "https://lettachat.up.railway.app/oauth/letta/callback",
         )
         return client
 
     OAUTH_PROVIDERS["letta"] = {
-        "redirect_uri": LETTA_REDIRECT_URI.value or "https://chatlettacom-production.up.railway.app/oauth/letta/callback",
+        "redirect_uri": LETTA_REDIRECT_URI.value or "https://lettachat.up.railway.app/oauth/letta/callback",
         "register": letta_oauth_register,
-        "sub_claim": "id",  # Letta returns "id" instead of "sub"
+        "sub_claim": "sub",  # Standard OpenID Connect claim
     }
 
     configured_providers = ["Letta"]  # Always include Letta
