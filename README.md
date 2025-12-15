@@ -1,20 +1,59 @@
-# Open WebUI 👋
+# Letta Chat (Open WebUI Fork) 🧠
 
-![GitHub stars](https://img.shields.io/github/stars/open-webui/open-webui?style=social)
-![GitHub forks](https://img.shields.io/github/forks/open-webui/open-webui?style=social)
-![GitHub watchers](https://img.shields.io/github/watchers/open-webui/open-webui?style=social)
-![GitHub repo size](https://img.shields.io/github/repo-size/open-webui/open-webui)
-![GitHub language count](https://img.shields.io/github/languages/count/open-webui/open-webui)
-![GitHub top language](https://img.shields.io/github/languages/top/open-webui/open-webui)
-![GitHub last commit](https://img.shields.io/github/last-commit/open-webui/open-webui?color=red)
-[![Discord](https://img.shields.io/badge/Discord-Open_WebUI-blue?logo=discord&logoColor=white)](https://discord.gg/5rJgQTnV4s)
-[![](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub&color=%23fe8e86)](https://github.com/sponsors/tjbck)
+> **This is a Letta-specific fork of [Open WebUI](https://github.com/open-webui/open-webui)**, customized to provide the best chat experience for [Letta](https://letta.com) agents.
 
-**Open WebUI is an [extensible](https://docs.openwebui.com/features/plugin/), feature-rich, and user-friendly self-hosted AI platform designed to operate entirely offline.** It supports various LLM runners like **Ollama** and **OpenAI-compatible APIs**, with **built-in inference engine** for RAG, making it a **powerful AI deployment solution**.
+[![Discord](https://img.shields.io/badge/Discord-Letta-blue?logo=discord&logoColor=white)](https://discord.gg/letta)
+[![Documentation](https://img.shields.io/badge/docs-letta.com-blue)](https://docs.letta.com)
 
-Passionate about open-source AI? [Join our team →](https://careers.openwebui.com/)
+**A feature-rich, self-hosted chat interface specifically designed for Letta agents.** This fork includes native Letta OAuth integration, multi-project agent management, and optimized support for Letta's stateful memory features.
 
-![Open WebUI Demo](./demo.gif)
+## What Makes This Different from Open WebUI?
+
+This fork is specifically tailored for Letta:
+
+- **🔐 Native Letta OAuth Integration**: Seamless login with your Letta account, automatic token management
+- **🗂️ Multi-Project Support**: Browse and switch between all your Letta projects and agents
+- **🔄 Stateful Agent Sessions**: Proper support for Letta's memory and conversation state
+- **⚡ Function/Pipe Model Support**: Dynamically loaded agents without database configuration
+- **🎯 Optimized for Letta**: Custom configurations and improvements for Letta-specific features
+
+## Quick Start with Letta 🚀
+
+### Prerequisites
+- A [Letta account](https://app.letta.com) (free to create)
+- Docker installed on your machine
+
+### Run with Docker
+
+```bash
+docker run -d -p 3000:8080 \
+  -e LETTA_CLIENT_ID=your-client-id \
+  -e ENABLE_OAUTH_SIGNUP=true \
+  -e DEFAULT_USER_ROLE=user \
+  -v open-webui:/app/backend/data \
+  --name letta-chat \
+  --restart always \
+  ghcr.io/letta-ai/chat.letta.com:main
+```
+
+Then open http://localhost:3000 and click **"Continue with Letta"** to login!
+
+### Configuration
+
+Key environment variables for Letta integration:
+
+- `LETTA_CLIENT_ID`: Your Letta OAuth client ID
+- `LETTA_BASE_URL`: Letta API URL (default: `https://api.letta.com`)
+- `DEFAULT_USER_ROLE`: Set to `user` to auto-approve OAuth signups
+- `ENABLE_OAUTH_SIGNUP`: Enable OAuth-based user registration
+
+## Features Specific to This Fork
+
+- **Project Selector**: Switch between your Letta projects in the model dropdown
+- **Dynamic Agent Loading**: All your agents appear as selectable models
+- **OAuth Session Persistence**: Stay logged in across browser sessions
+- **Function Model Support**: No database configuration needed for agents
+- **PKCE OAuth Flow**: Secure authentication with code challenge
 
 > [!TIP]  
 > **Looking for an [Enterprise Plan](https://docs.openwebui.com/enterprise)?** – **[Speak with Our Sales Team Today!](https://docs.openwebui.com/enterprise)**
@@ -23,7 +62,11 @@ Passionate about open-source AI? [Join our team →](https://careers.openwebui.c
 
 For more information, be sure to check out our [Open WebUI Documentation](https://docs.openwebui.com/).
 
-## Key Features of Open WebUI ⭐
+## Upstream Open WebUI Features
+
+This fork inherits all the powerful features from [Open WebUI](https://github.com/open-webui/open-webui):
+
+### Key Features ⭐
 
 - 🚀 **Effortless Setup**: Install seamlessly using Docker or Kubernetes (kubectl, kustomize or helm) for a hassle-free experience with support for both `:ollama` and `:cuda` tagged images.
 
@@ -79,9 +122,23 @@ Want to learn more about Open WebUI's features? Check out our [Open WebUI docume
 
 ---
 
-We are incredibly grateful for the generous support of our sponsors. Their contributions help us to maintain and improve our project, ensuring we can continue to deliver quality work to our community. Thank you!
+## About This Fork
 
-## How to Install 🚀
+This repository is maintained by the [Letta](https://letta.com) team as a customized chat interface for Letta agents. We regularly sync with upstream [Open WebUI](https://github.com/open-webui/open-webui) to incorporate new features and improvements.
+
+**Key differences from upstream:**
+- Native Letta OAuth integration
+- Multi-project agent management
+- Function/pipe model filtering optimizations
+- Letta-specific UI customizations
+
+For general Open WebUI questions, please refer to the [upstream documentation](https://docs.openwebui.com). For Letta-specific issues, visit our [Discord](https://discord.gg/letta) or [documentation](https://docs.letta.com).
+
+## Installation Options 🚀
+
+> **Note:** For Letta-specific setup, see the [Quick Start with Letta](#quick-start-with-letta-) section above.
+
+The following are general Open WebUI installation methods that also work with this fork:
 
 ### Installation via Python pip 🐍
 
@@ -227,19 +284,21 @@ This project contains code under multiple licenses. The current codebase include
 
 ## Support 💬
 
-If you have any questions, suggestions, or need assistance, please open an issue or join our
-[Open WebUI Discord community](https://discord.gg/5rJgQTnV4s) to connect with us! 🤝
+### For Letta-Specific Issues
+- Join our [Letta Discord](https://discord.gg/letta)
+- Check [Letta Documentation](https://docs.letta.com)
+- Open an issue in this repository
 
-## Star History
-
-<a href="https://star-history.com/#open-webui/open-webui&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=open-webui/open-webui&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=open-webui/open-webui&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=open-webui/open-webui&type=Date" />
-  </picture>
-</a>
+### For General Open WebUI Issues
+- Visit [Open WebUI Discord](https://discord.gg/5rJgQTnV4s)
+- Check [Open WebUI Documentation](https://docs.openwebui.com)
 
 ---
 
-Created by [Timothy Jaeryang Baek](https://github.com/tjbck) - Let's make Open WebUI even more amazing together! 💪
+## Credits
+
+This project is a fork of [Open WebUI](https://github.com/open-webui/open-webui), created by [Timothy Jaeryang Baek](https://github.com/tjbck).
+
+**Letta-specific modifications** maintained by the [Letta team](https://letta.com).
+
+We're grateful to the Open WebUI community for building an excellent foundation. ❤️
