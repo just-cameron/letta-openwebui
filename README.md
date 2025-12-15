@@ -9,41 +9,39 @@
 
 ## What Makes This Different from Open WebUI?
 
-This fork is specifically tailored for Letta:
+This fork is specifically tailored for **Letta Developer Platform** (not self-hosted Letta):
 
-- **🔐 Native Letta OAuth Integration**: Seamless login with your Letta account, automatic token management
+- **🔐 Native Letta OAuth Integration**: Seamless login with your [Letta Developer Platform](https://app.letta.com) account
 - **🗂️ Multi-Project Support**: Browse and switch between all your Letta projects and agents
 - **🔄 Stateful Agent Sessions**: Proper support for Letta's memory and conversation state
 - **⚡ Function/Pipe Model Support**: Dynamically loaded agents without database configuration
-- **🎯 Optimized for Letta**: Custom configurations and improvements for Letta-specific features
+- **🎯 Optimized for Letta Platform**: Custom configurations for Letta Developer Platform features
 
-## Quick Start with Letta 🚀
+> **Note:** This chat interface is designed exclusively for Letta Developer Platform and does not support self-hosted Letta instances.
+
+## Quick Start with Letta Developer Platform 🚀
+
+> **⚠️ Important:** This chat interface only works with [Letta Developer Platform](https://app.letta.com). It does **not** support self-hosted Letta instances.
 
 ### Prerequisites
-- A [Letta account](https://app.letta.com) (free to create)
+- A [Letta Developer Platform account](https://app.letta.com) (free to create)
 - Docker installed on your machine
 
-### Run with Docker
+### Deployment
 
-```bash
-docker run -d -p 3000:8080 \
-  -e LETTA_CLIENT_ID=your-client-id \
-  -e ENABLE_OAUTH_SIGNUP=true \
-  -e DEFAULT_USER_ROLE=user \
-  -v open-webui:/app/backend/data \
-  --name letta-chat \
-  --restart always \
-  ghcr.io/letta-ai/chat.letta.com:main
-```
+This application is designed to be deployed by the Letta team and configured with the official Letta OAuth client. 
 
-Then open http://localhost:3000 and click **"Continue with Letta"** to login!
+**For development/testing:**
+- Contact the Letta team for OAuth client credentials
+- OAuth integration requires official Letta Developer Platform authentication
+- Self-hosted Letta deployments are not supported
 
 ### Configuration
 
-Key environment variables for Letta integration:
+The application connects exclusively to Letta Developer Platform:
 
-- `LETTA_CLIENT_ID`: Your Letta OAuth client ID
-- `LETTA_BASE_URL`: Letta API URL (default: `https://api.letta.com`)
+- `LETTA_CLIENT_ID`: Official Letta OAuth client ID (managed by Letta team)
+- `LETTA_BASE_URL`: Fixed to `https://api.letta.com` (Letta Developer Platform)
 - `DEFAULT_USER_ROLE`: Set to `user` to auto-approve OAuth signups
 - `ENABLE_OAUTH_SIGNUP`: Enable OAuth-based user registration
 
@@ -124,21 +122,26 @@ Want to learn more about Open WebUI's features? Check out our [Open WebUI docume
 
 ## About This Fork
 
-This repository is maintained by the [Letta](https://letta.com) team as a customized chat interface for Letta agents. We regularly sync with upstream [Open WebUI](https://github.com/open-webui/open-webui) to incorporate new features and improvements.
+This repository is maintained by the [Letta](https://letta.com) team as a customized chat interface for **Letta Developer Platform** agents. We regularly sync with upstream [Open WebUI](https://github.com/open-webui/open-webui) to incorporate new features and improvements.
 
 **Key differences from upstream:**
-- Native Letta OAuth integration
-- Multi-project agent management
+- Native Letta Developer Platform OAuth integration
+- Multi-project agent management for Letta Platform
 - Function/pipe model filtering optimizations
 - Letta-specific UI customizations
 
+**Important limitations:**
+- Only works with Letta Developer Platform (https://app.letta.com)
+- Does not support self-hosted Letta instances
+- Requires official Letta OAuth credentials
+
 For general Open WebUI questions, please refer to the [upstream documentation](https://docs.openwebui.com). For Letta-specific issues, visit our [Discord](https://discord.gg/letta) or [documentation](https://docs.letta.com).
 
-## Installation Options 🚀
+## General Installation Reference 🚀
 
-> **Note:** For Letta-specific setup, see the [Quick Start with Letta](#quick-start-with-letta-) section above.
+> **Note:** The application is deployed and managed by the Letta team. The following Open WebUI installation methods are provided for reference but require official Letta OAuth credentials to function with Letta Developer Platform.
 
-The following are general Open WebUI installation methods that also work with this fork:
+The following are general Open WebUI installation methods:
 
 ### Installation via Python pip 🐍
 
