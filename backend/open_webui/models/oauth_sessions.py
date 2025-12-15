@@ -123,7 +123,7 @@ class OAuthSessionTable:
                         "user_id": user_id,
                         "provider": provider,
                         "token": self._encrypt_token(token),
-                        "expires_at": token.get("expires_at"),
+                        "expires_at": int(token.get("expires_at")) if token.get("expires_at") else None,
                         "created_at": current_time,
                         "updated_at": current_time,
                     }

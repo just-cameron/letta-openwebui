@@ -340,7 +340,9 @@ def check_model_access(user, model):
     else:
         model_info = Models.get_model_by_id(model.get("id"))
         if not model_info:
-            raise Exception("Model not found")
+            # Model not in database (e.g., function/pipe models like Letta agents)
+            # Allow access by default
+            return
         elif not (
             user.id == model_info.user_id
             or has_access(
@@ -384,6 +386,10 @@ def get_filtered_models(models, user):
                     )
                 ):
                     filtered_models.append(model)
+            else:
+                # Model not in database (e.g., function/pipe models like Letta agents)
+                # Allow through by default
+                filtered_models.append(model)
 
         return filtered_models
     else:
