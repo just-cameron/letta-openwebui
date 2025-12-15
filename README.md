@@ -31,14 +31,13 @@ This application is deployed and managed by the Letta team at **[chat.letta.com]
 
 ### For Letta Team / Deployment
 
-The application requires official Letta OAuth credentials:
+Key configuration options:
 
-- `LETTA_CLIENT_ID`: Official Letta OAuth client ID (managed by Letta team)
 - `LETTA_BASE_URL`: Fixed to `https://api.letta.com` (Letta Developer Platform)
 - `DEFAULT_USER_ROLE`: Set to `user` to auto-approve OAuth signups
 - `ENABLE_OAUTH_SIGNUP`: Enable OAuth-based user registration
 
-**Important:** OAuth integration requires official Letta Developer Platform authentication. Self-hosted Letta deployments are not supported.
+**Important:** OAuth integration is configured by the Letta team. Self-hosted Letta deployments are not supported.
 
 ## Features Specific to This Fork
 
