@@ -1,33 +1,26 @@
+.PHONY: setup letta up responses down logs verify clean
 
-ifneq ($(shell which docker-compose 2>/dev/null),)
-    DOCKER_COMPOSE := docker-compose
-else
-    DOCKER_COMPOSE := docker compose
-endif
+setup:
+	./scripts/setup.sh
 
-install:
-	$(DOCKER_COMPOSE) up -d
+letta:
+	./scripts/start-letta.sh
 
-remove:
-	@chmod +x confirm_remove.sh
-	@./confirm_remove.sh
+up:
+	docker compose up -d
 
-start:
-	$(DOCKER_COMPOSE) start
-startAndBuild: 
-	$(DOCKER_COMPOSE) up -d --build
+responses:
+	docker compose -f compose.yaml -f compose.responses.yaml up -d --force-recreate
 
-stop:
-	$(DOCKER_COMPOSE) stop
+down:
+	docker compose down
 
-update:
-	# Calls the LLM update script
-	chmod +x update_ollama_models.sh
-	@./update_ollama_models.sh
-	@git pull
-	$(DOCKER_COMPOSE) down
-	# Make sure the ollama-webui container is stopped before rebuilding
-	@docker stop open-webui || true
-	$(DOCKER_COMPOSE) up --build -d
-	$(DOCKER_COMPOSE) start
+logs:
+	docker compose logs -f openwebui
 
+verify:
+	./scripts/verify.sh
+
+clean:
+	docker compose down -v
+	rm -rf .env .secrets

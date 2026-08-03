@@ -1,0 +1,5 @@
+services:
+  openwebui:
+    environment:
+      ENABLE_PERSISTENT_CONFIG: "False"
+      OPENAI_API_CONFIGS: '{"0":{"enable":true,"api_type":"responses"}}'

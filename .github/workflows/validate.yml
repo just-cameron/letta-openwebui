@@ -1,0 +1,43 @@
+name: Validate example
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: bash -n scripts/*.sh
+      - name: Check PowerShell syntax
+        shell: pwsh
+        run: |
+          $Failed = $false
+          Get-ChildItem scripts/*.ps1 | ForEach-Object {
+            $Tokens = $null
+            $Errors = $null
+            [Management.Automation.Language.Parser]::ParseFile(
+              $_.FullName,
+              [ref]$Tokens,
+              [ref]$Errors
+            ) | Out-Null
+            if ($Errors.Count -gt 0) {
+              $Errors | ForEach-Object { Write-Error $_ }
+              $Failed = $true
+            }
+          }
+          if ($Failed) { exit 1 }
+      - name: Validate default Compose configuration
+        run: |
+          cp .env.example .env
+          docker compose config >/dev/null
+      - name: Validate Responses Compose override
+        run: docker compose -f compose.yaml -f compose.responses.yaml config >/dev/null
+      - name: Check whitespace
+        run: git diff --check
