@@ -1,0 +1,23 @@
+name: letta-openwebui
+
+services:
+  openwebui:
+    image: ${OPENWEBUI_IMAGE:-ghcr.io/open-webui/open-webui:v0.11.0}
+    restart: unless-stopped
+    ports:
+      - "${OPENWEBUI_HOST:-127.0.0.1}:${OPENWEBUI_PORT:-3000}:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      WEBUI_AUTH: ${WEBUI_AUTH:-False}
+      ENABLE_SIGNUP: ${ENABLE_SIGNUP:-False}
+      ENABLE_OLLAMA_API: "False"
+      WEBUI_NAME: "Letta + OpenWebUI"
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?Run ./scripts/setup.sh first}
+      OPENAI_API_BASE_URLS: http://host.docker.internal:4500/v1
+      OPENAI_API_KEYS: ${APP_SERVER_TOKEN:?Run ./scripts/setup.sh first}
+    volumes:
+      - openwebui-data:/app/backend/data
+
+volumes:
+  openwebui-data:
